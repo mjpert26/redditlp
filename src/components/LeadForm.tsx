@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { IconLock, IconArrowRight, IconCheck } from "./Icons";
 
 declare global {
@@ -42,6 +42,9 @@ export default function LeadForm() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  // Spam protection: honeypot field (bots autofill it) + time-to-submit.
+  const [website, setWebsite] = useState("");
+  const mountedAt = useRef(Date.now());
 
   function set<K extends FieldKey>(key: K, val: string) {
     setValues((v) => ({ ...v, [key]: val }));
@@ -91,6 +94,8 @@ export default function LeadForm() {
       businessName: values.businessName.trim(),
       email: values.email.trim(),
       phone: values.phone.replace(/\D/g, ""),
+      website, // honeypot — must be empty for real users
+      fillTimeMs: Date.now() - mountedAt.current,
       submittedAt: new Date().toISOString(),
       source: "reddit-landing",
       pageUrl: typeof window !== "undefined" ? window.location.href : "",
@@ -145,6 +150,20 @@ export default function LeadForm() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate>
+            {/* Honeypot — invisible to humans, bots autofill it. Do not remove. */}
+            <div className="hp-field" aria-hidden="true">
+              <label htmlFor="lf-website">Website</label>
+              <input
+                id="lf-website"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+              />
+            </div>
+
             <div className="field-row">
               <div className="field">
                 <label htmlFor="lf-firstName">

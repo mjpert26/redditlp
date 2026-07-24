@@ -598,3 +598,15 @@ h1 {
   :root { --gutter: 16px; }
   h1 { font-size: 30px; }
 }
+
+/* Honeypot field — moved off-screen (not display:none, which some bots detect) */
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  top: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
